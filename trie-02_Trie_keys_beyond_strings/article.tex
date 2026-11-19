@@ -1,30 +1,760 @@
 \documentclass{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{array}
-\usepackage{calc}
-\usepackage{booktabs}
-\usepackage{geometry}
-\usepackage{graphicx}
-\usepackage{longtable}
-\usepackage{soul}
+\usepackage{Informat}
+\usepackage{epsfig}
+\usepackage{graphicx}%
 \usepackage{hyperref}
-\usepackage{amssymb}
-\usepackage{unicode-math}
-\unimathsetup{math-style=TeX}
+\usepackage{multirow}%
+\usepackage{algorithm}%
+\usepackage{algpseudocode}%
+\usepackage{amsmath,amssymb,amsfonts}%
+%%%%%%%%%
 
-\geometry{a4paper}
-\title{Using Trie for data representation}
-\author{Maksym Voroniy}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
 
-\subsection{What Can Be a Trie Key?}\label{what-can-be-a-trie-key}
+\newcommand{\Trie}{\mathcal{T}}
+\newcommand{\SigmaB}{\Sigma_{\mathrm{bin}}}
+\newcommand{\Enc}{\operatorname{Enc}}
+\newcommand{\Dec}{\operatorname{Dec}}
+\newcommand{\len}{\operatorname{len}}
 
-The final question addressed within the scope of this article concerns
-the nature of Trie keys. While the answer "strings" is the most obvious
-one, real-world systems - such as key-value databases - often rely on
-integers, floating-point numbers, or other structured data types.
+\graphicspath{{./figures/}}
 
-A separate chapter will therefore discuss how numeric values can be
-transformed and represented as keys in Trie-based structures, enabling
-their use for efficient indexing beyond textual data.
+%%%%%%%%%%
+\begin{document}
 
+    \title{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
+    \author{Maksym Voroniy}
+
+
+    \abstract{ This article demonstrate how Trie data structure very popular for string operations can be used
+    for presenting keys in numerical domains. Proposed unified approach is basing on modified Golomb codes enables
+    a unified approach to unsigned integers, signed integers and floating point values.
+    On other hand, numeric keys enable strongly demanded functionality of approximate vector search.
+%   floating-point values
+% Motivation:
+% - Trie keys need not be textual strings.
+% - Binary encodings provide a representation of numerical domains.
+% - A unified approach to unsigned integers, signed integers,
+%   floating-point values, and approximate vector search.
+%
+% Contributions:
+% - Binary encoding of numerical keys.
+% - Signed encoding using opposite unary-prefix conventions.
+% - Floating-point key representation.
+% - Prefix-based approximate search.
+    }
+
+    \maketitle
+
+
+    \section{Introduction}
+
+
+    \section{Introduction}
+
+    A Trie is a tree-like graph data structure commonly associated with
+    string processing and prefix-based indexing. However, its underlying
+    principle is more general: a Trie provides a way to organize and
+    navigate finite sequences of symbols over a given alphabet.
+
+    Let $\Sigma$ be a finite alphabet. A key is a non-empty
+    finite sequence of symbols:
+
+    \[
+        k = (b_1,b_2,\ldots,b_m),
+        \qquad b_i \in \Sigma,\quad m > 0.
+    \]
+
+    Let $V$ denote a generic value domain. One or several values
+    $v \in V$ can be associated with a particular symbol at a
+    given Trie node. Such an association indicates that the
+    corresponding sequence represents a complete key.
+
+    The root node corresponds to the empty sequence $\epsilon$.
+    Each node can have from zero to $|\Sigma|$ outgoing edges,
+    each labeled with a distinct symbol from $\Sigma$.
+    An empty Trie consists of a root node with no outgoing edges
+    and no associated values.
+
+    \subsection{Trie Mapping}
+
+    Let
+
+    \[
+        F : \Sigma^* \rightharpoonup T
+    \]
+
+    denote a partial mapping from a symbol sequence to the
+    corresponding Trie node, obtained by following the labeled
+    path from the root.
+
+    With this in mind, a Trie can be formally defined as a tuple:
+
+    \begin{equation}
+        Trie = \langle \Sigma, T, E, root, f, g \rangle
+    \end{equation}
+
+    where:
+
+    \begin{itemize}
+        \item $\Sigma$ is a finite alphabet;
+        \item $T$ is a finite set of nodes;
+        \item $E \subseteq T \times \Sigma \times T$ is a set of
+        labeled directed edges;
+        \item $root \in T$ is the root node, from which traversal starts;
+        \item $f : T \times \Sigma \rightarrow T \cup \{\bot\}$
+        is a transition function consistent with $E$;
+        \item $g : T \times \Sigma \rightarrow 2^V$ is a value-association
+        function, where $2^V$ denotes the set of all subsets of $V$.
+    \end{itemize}
+
+    The transition function is defined consistently with the edge set:
+
+    \[
+        f(u,a) =
+        \begin{cases}
+            v, & \text{if } (u,a,v) \in E,\\
+            \bot, & \text{otherwise}.
+        \end{cases}
+    \]
+
+    Here, $\bot$ denotes the absence of a corresponding transition.
+    Since outgoing edges have distinct labels, the transition function
+    is deterministic.
+
+    The mapping $F$ represents repeated application of $f$ to the
+    symbols of a sequence. In particular, for a sequence
+    $k=(b_1,b_2,\ldots,b_m)$, its corresponding node is obtained
+    by following the transitions:
+
+    \[
+        F(k) =
+        f(\ldots f(f(root,b_1),b_2)\ldots,b_m),
+    \]
+
+    provided that all intermediate transitions exist.
+
+    The function $g$ associates values with particular symbols
+    at particular nodes. An empty result indicates that no value
+    is associated with the corresponding symbol:
+
+    \[
+        g(u,a) = \varnothing.
+    \]
+
+    Consequently, the existence of a complete key is determined
+    not merely by the existence of its corresponding path, but
+    also by the presence of an associated value.
+
+    For a key $k=(b_1,b_2,\ldots,b_m)$, let
+    $u_0=root$ and $u_i=f(u_{i-1},b_i)$. Then:
+
+    \[
+        Exists(k) \iff
+        u_m \neq \bot
+        \land
+        g(u_{m-1},b_m) \neq \varnothing.
+    \]
+
+    This approach allows a single node to have multiple value
+    associations, independently determined by its outgoing
+    symbols. In particular, the existence of a complete key
+    does not impose any special status on the corresponding node.
+
+    To demonstrate the main concepts, consider the English alphabet
+    $\Sigma_{26} = \{a,b,\ldots,z\}$ and the following set of words:
+
+    \[
+        \{art, car, cart, cat, computer\}.
+    \]
+
+    \begin{figure}[htb]
+        \begin{center}
+            \includegraphics[width=0.5\textwidth]{01.5-word}
+        \end{center}
+        \caption{Example of Trie representing a set of English words}
+        \label{fig:5word}
+    \end{figure}
+
+    In this example, the node set is:
+
+    \[
+        \begin{split}
+            T = \{&root, node\text{-}1, node\text{-}2,\\
+            &node\text{-}1.1, node\text{-}2.1, node\text{-}2.2,\\
+            &node\text{-}2.1.1, node\text{-}2.2.1\}.
+        \end{split}
+    \]
+
+    The transition function $f$ performs navigation between nodes
+    by looking up an outgoing edge labeled with a particular symbol.
+    Examples of its application are shown in
+    Table~\ref{tab:transitionExamples}.
+
+    \begin{table}[ht]
+        \centering
+        \setlength\tabcolsep{6pt}
+        \resizebox{\columnwidth}{!}{
+            \begin{tabular}{|l@{}|}
+                \hline
+                \(f(root, 'a') \rightarrow node\text{-}1\) \\
+                \(f(root, 'c') \rightarrow node\text{-}2\) \\
+                \(f(root, 'x') \rightarrow \bot\) \\
+                \(f(node\text{-}2.1, 'r') \rightarrow node\text{-}2.1.1\) \\
+                \hline
+            \end{tabular}
+        }
+        \caption{Examples of Trie transitions}
+        \label{tab:transitionExamples}
+    \end{table}
+
+    The value-association function $g$ independently determines
+    whether a particular symbol at a node represents the end
+    of a complete key.
+
+    For example, after traversing the prefix ``ca'', the
+    corresponding node has outgoing transitions labeled
+    with ``r'' and ``t''. Both symbols can have associated
+    values, representing the complete keys ``car'' and ``cat''.
+    The same node therefore participates in multiple complete
+    key representations without being classified as terminal
+    or non-terminal.
+
+    The example also illustrates path compression using the
+    PATRICIA (Practical Algorithm to Retrieve Information Coded
+    in Alphanumeric) approach
+    \cite{HIMANSHU_CHATURVEDI_BANDYOPADHYAY_JAIN_2017}.
+    Instead of representing every symbol along a non-branching
+    path with an individual node, several consecutive symbols
+    can be represented by a single compressed edge. For example,
+    the linear chain corresponding to the suffix ``omputer'' can
+    be represented as one compressed path.
+
+    Such compression reduces the number of physical nodes required
+    without changing the logical sequence represented by the Trie.
+
+    \subsection{Fundamental Trie Operations}
+
+    The sequence-oriented organization of Trie nodes provides
+    several useful properties that make this data structure
+    particularly suitable for indexing and processing ordered keys.
+
+    The following operations represent some of its most important
+    and commonly used applications.
+
+    \begin{itemize}
+
+        \item \textbf{Exact key lookup.}
+
+        Given a key of length $m$, checking whether it exists
+        requires traversing at most $m$ transitions, followed
+        by checking whether a value is associated with the
+        final symbol.
+
+        Therefore, the lookup complexity is $O(m)$, assuming
+        constant-time transition and value-association lookup.
+
+        This is comparable to hash-table lookup, since computing
+        a hash of a string also requires processing the entire key,
+        followed by expected constant-time table access.
+
+        Unlike hash tables, however, Trie preserves the structural
+        relationship between keys sharing common prefixes.
+
+        \item \textbf{Prefix-based retrieval.}
+
+        Given a prefix $p$, which does not necessarily correspond
+        to a complete key, its associated subtree contains all
+        keys beginning with that prefix.
+
+        Locating the corresponding node requires $O(|p|)$
+        transitions. Subsequently, all associated values in
+        the subtree can be enumerated in lexicographical order,
+        provided that the alphabet has a defined ordering.
+
+        For the previous example, querying the prefix ``ca''
+        retrieves:
+
+        \[
+            \{car, cart, cat\}.
+        \]
+
+        This property makes Trie particularly useful for
+        autocomplete, dictionary lookup, and prefix-based
+        indexing.
+
+        \item \textbf{Minimum and maximum key selection.}
+
+        Closely related to prefix-based retrieval is the ability
+        to identify the lexicographically smallest or largest
+        key within a subtree.
+
+        Assuming an ordered alphabet, these operations can be
+        implemented by selecting the leftmost or rightmost
+        available outgoing symbol at each node.
+
+        However, the value-association function $g$ must also
+        be considered. For minimum-key selection, an associated
+        value at the current symbol takes precedence over all
+        extensions of that symbol, since a key is lexicographically
+        smaller than its extensions. For maximum-key selection,
+        available extensions take precedence over the key
+        represented by the current symbol.
+
+        More formally, we can introduce two selection functions:
+
+        \[
+            f_{\min}, f_{\max} : T \rightarrow T \cup \{\bot\},
+        \]
+
+        where $f_{\min}(u)$ returns the child associated with
+        the smallest available symbol, while $f_{\max}(u)$
+        returns the child associated with the largest available
+        symbol.
+        Since an empty Trie is the only case without any value
+        associations, both minimum and maximum keys are always
+        defined for a non-empty Trie. Consequently, the selection
+        functions always lead to an existing key when traversal
+        starts from the root of a non-empty Trie.
+
+    \end{itemize}
+
+    These properties explain why Trie has become a popular
+    data structure for string processing and indexing. Its
+    organization naturally supports exact lookup, prefix-based
+    retrieval, and lexicographical navigation without requiring
+    the global reorganization of nodes when keys are inserted
+    or removed.
+
+    \subsection{Beyond String Representation}
+
+    Although Trie is traditionally introduced as a data structure
+    for storing strings, its definition does not impose any
+    requirement that the alphabet must consist of textual
+    characters.
+
+    The essential requirement is that keys can be represented
+    as finite sequences over a finite alphabet. Consequently,
+    the same underlying structure can be applied to other
+    data types by introducing appropriate encoding schemes.
+
+    This article explores this broader interpretation of Trie
+    and investigates several possibilities for representing
+    and indexing data beyond conventional strings.
+
+    First, we consider integer encodings, using Golomb coding
+    as a basis for representing unsigned integers as symbol
+    sequences. We then extend this approach to signed integers
+    and floating-point values, considering how their numerical
+    properties can be reflected in the corresponding Trie
+    representations.
+
+    Finally, we discuss the potential application of such
+    representations to vector indexing and approximate
+    similarity search, a particularly relevant problem in
+    modern AI systems and large language model (LLM)
+    infrastructure.
+
+    The central idea is to investigate how numerical and
+    vector data can be transformed into sequences suitable
+    for Trie-based indexing, and what properties of the
+    resulting representations can be exploited for efficient
+    navigation and search.
+
+% Explain the motivation for representing keys in a Trie
+% independently of their original data type.
+%
+% Discuss:
+% - Traditional string-oriented Trie representations.
+% - Binary alphabets.
+% - Numerical data as sequences of binary symbols.
+% - The possibility of controlling search precision
+%   through the depth of Trie traversal.
+%
+% Outline the contributions of this article.
+
+
+% Recall the previous Trie properties:
+% - Root and terminal nodes.
+% - Node values and metadata.
+% - Child navigation.
+% - Bitmap-based child representation.
+% - POPCNT and bit-indexed navigation.
+%
+% Emphasize that the Trie definition does not depend
+% on the semantic interpretation of the symbols.
+
+
+
+    \section{What Can Be a Trie Key?}\label{what-can-be-a-trie-key}
+
+    The final question addressed within the scope of this article concerns
+    the nature of Trie keys. While the answer "strings" is the most obvious
+    one, real-world systems - such as key-value databases - often rely on
+    integers, floating-point numbers, or other structured data types.
+
+    A separate chapter will therefore discuss how numeric values can be
+    transformed and represented as keys in Trie-based structures, enabling
+    their use for efficient indexing beyond textual data.
+    \subsection{Numbers as a key}
+
+    \subsubsection{Unsigned integer as a key}
+    Let's start with positive only integers and byte-width alphabet \(\Sigma_{byte}\), for regular modern computer
+    architecture it is 8 bits character \(|\Sigma_{byte}| = 2^{8} = 256\).
+    Depending on objectives software developers operate by fixed width numbers like uint8, uint16, uint32, uint64 and so on.
+    For demonstrative purpose let's depict how fixed width uint32 (aka \(2^{32}\)) can be stored as little endian (most
+    meaningful bytes come first) byte-by-byte of the following number (written as hex values):
+
+
+    \bigskip
+    \{0x00000000, 0x00000001, 0x00000002, 0x0000103\}
+    \bigskip
+
+    \begin{figure}[htb]
+        \begin{center}
+            \includegraphics[width=\columnwidth]{01.fixed-uint}
+        \end{center}
+        \caption{Store fixed numbers}
+        \label{fig:fixed-uint}
+    \end{figure}
+
+% Explain why direct fixed-width binary representation
+% is not always the most suitable representation.
+%
+% Introduce variable-length prefix encoding.
+
+    Per definition \url{https://en.wikipedia.org/wiki/Golomb_coding}
+    Golomb coding is a lossless data compression method using a family of data compression
+    codes invented by Solomon W. Golomb in the 1960s.
+
+
+
+    \subsection{Unary Length Prefix}
+
+    For a positive integer $n$, define its binary length:
+
+    \[
+        \ell(n) = \lfloor \log_2 n \rfloor + 1.
+    \]
+
+    Introduce a unary representation of this length:
+
+    \[
+        U_1(n) = 1^{\ell(n)}.
+    \]
+
+% Specify the delimiter and exact binary payload.
+% Define the resulting encoding precisely.
+
+    \begin{definition}[Unsigned Integer Encoding]
+        For $n \in \mathbb{N}^+$, define:
+
+        \(
+        \Enc_u(n) =
+        U_1(n) \,\|\, 0 \,\|\, B(n),
+        \)
+
+        where $B(n)$ denotes the binary representation
+        of $n$ with its leading bit omitted, and $\|$
+        denotes concatenation.
+    \end{definition}
+
+% Handle n = 0 separately.
+% Establish prefix-freeness and uniqueness.
+% Compare encoding length with fixed-width representation.
+
+    \subsection{Encoding and Decoding Examples}
+
+% Provide a table:
+%
+% Integer | Binary representation | Unary prefix | Encoded key
+%
+% Include boundary cases and zero.
+
+    \subsection{Properties of Unsigned Encoding}
+
+    \begin{proposition}
+% State and prove uniqueness of the encoding.
+        pwd
+    \end{proposition}
+
+    \begin{proposition}
+% State and prove the prefix-free property,
+% if established by the chosen encoding.
+        pwd
+    \end{proposition}
+
+    \begin{remark}
+% Discuss encoding length and Trie navigation depth.
+        pwd
+    \end{remark}
+
+    \subsubsection{Signed integer as a key}
+    In traditional approach signed integers represented
+
+
+    \subsection{Motivation}
+
+% Introduce the problem of representing negative and
+% positive values in the same binary Trie.
+%
+% Explain why a separate sign bit is not necessarily
+% sufficient for the intended prefix-based traversal.
+
+    \subsection{Opposite Unary Prefix Convention}
+
+    Introduce an alternative unary convention for
+    negative integer magnitudes.
+
+    While positive integers use a sequence of ones,
+    negative integers use a sequence of zeros.
+
+    For $n \in \mathbb{N}^+$:
+
+    \[
+        U_0(n) = 0^{\ell(n)}.
+    \]
+
+    The corresponding negative encoding is defined as:
+
+    \begin{equation}
+        \Enc_-(n) =
+        U_0(n) \,\|\, 1 \,\|\, B(n).
+    \end{equation}
+
+    The positive encoding is:
+
+    \begin{equation}
+        \Enc_+(n) =
+        U_1(n) \,\|\, 0 \,\|\, B(n).
+    \end{equation}
+
+% Define the encoding of zero.
+% Explain how the first symbol distinguishes positive
+% and negative branches.
+% Establish decoding rules and uniqueness.
+
+    \subsection{Signed Integer Encoding Properties}
+
+% Analyze:
+% - Uniqueness.
+% - Prefix-freeness.
+% - Representation length.
+% - Sign separation.
+% - Ordering of encoded values.
+%
+% IMPORTANT:
+% Distinguish numeric ordering from lexicographic
+% ordering of encoded bit sequences.
+
+    \begin{proposition}
+% State the relevant encoding properties.
+    \end{proposition}
+
+    \section{Floating-Point Representation}
+
+    \subsection{Motivation}
+
+% Explain the transition from discrete integer values
+% to floating-point numerical domains.
+%
+% Introduce IEEE 754 binary32 as the target format.
+
+    \subsection{IEEE 754 Binary32 Structure}
+
+    A binary32 floating-point value is represented by:
+
+    \[
+        x = (-1)^s \cdot 2^{e-b} \cdot (1.f),
+    \]
+
+    for normalized finite values, where:
+
+    \begin{itemize}
+        \item $s$ is the sign bit;
+        \item $e$ is the encoded exponent;
+        \item $b$ is the exponent bias;
+        \item $f$ is the fractional mantissa.
+    \end{itemize}
+
+    The binary32 representation contains:
+
+    \[
+        1 + 8 + 23 = 32 \text{ bits}.
+    \]
+
+    \subsection{Exponent and Mantissa Encoding}
+
+% Introduce the proposed encoding:
+% - Sign representation.
+% - Exponent representation.
+% - Mantissa representation.
+% - Positive and negative exponent conventions.
+%
+% Explain how unary sequences of ones or zeros
+% represent the exponent-related information.
+%
+% Define the precise concatenation order.
+
+    \begin{definition}[Floating-Point Trie Key]
+        For a finite floating-point value $x$, define:
+
+        \[
+            \Enc_f(x) =
+            S(x) \,\|\, E(x) \,\|\, M(x),
+        \]
+
+        where:
+        \begin{itemize}
+            \item $S(x)$ represents the sign;
+            \item $E(x)$ represents the exponent;
+            \item $M(x)$ represents the mantissa.
+        \end{itemize}
+    \end{definition}
+
+% Define each component explicitly.
+% Specify treatment of:
+% - Positive and negative zero.
+% - Subnormal numbers.
+% - Positive and negative infinity.
+% - NaN values.
+%
+% Discuss whether the proposed representation preserves
+% numerical ordering under lexicographic comparison.
+
+    \subsection{Properties of Floating-Point Encoding}
+
+    \begin{proposition}
+% Establish injectivity over the supported floating-point
+% domain, subject to the treatment of special values.
+    \end{proposition}
+
+% Discuss encoding length, prefix structure,
+% and numerical neighborhood representation.
+
+    \section{Trie-Based Approximate Vector Search}
+
+    \subsection{Motivation}
+
+% Introduce vector databases and the conventional
+% similarity-search approach.
+%
+% Discuss cosine similarity and its computational
+% characteristics.
+%
+% Introduce an alternative approach based on
+% numerical key representation and Trie traversal.
+
+    \subsection{Representing Floating-Point Values as Trie Keys}
+
+    For a binary32 value $x$, let:
+
+    \[
+        K(x) = \Enc_f(x).
+    \]
+
+    The encoded key is inserted into the binary Trie.
+
+% Explain how a numerical value is represented by a
+% path and how multiple values share common prefixes.
+
+    \subsection{Prefix-Based Approximation}
+
+    Let $K(x) = (b_1,\ldots,b_m)$.
+
+    Define the prefix of depth $d$:
+
+    \[
+        P_d(x) = (b_1,b_2,\ldots,b_d).
+    \]
+
+    Two values share a prefix of depth $d$ if:
+
+    \[
+        P_d(x) = P_d(y).
+    \]
+
+% Explain how traversal can stop at a selected depth.
+% Discuss the relationship between common prefix length
+% and numerical approximation.
+%
+% Define the approximation threshold and the conditions
+% under which a candidate can be accepted.
+
+    \begin{definition}[Prefix-Based Search]
+% Define the search operation using:
+% - Query value.
+% - Maximum traversal depth.
+% - Approximation threshold.
+% - Candidate selection.
+    \end{definition}
+
+    \subsection{Approximation Accuracy}
+
+% Establish the relationship between:
+% - Encoded prefix length.
+% - Numerical distance.
+% - Exponent and mantissa differences.
+%
+% Discuss whether a given prefix depth provides an
+% absolute or relative error bound.
+%
+% Derive bounds for binary32 values where possible.
+
+    \subsection{Extension to Multidimensional Vectors}
+
+    Let a vector be:
+
+    \[
+        \mathbf{x} = (x_1,x_2,\ldots,x_d).
+    \]
+
+% Explain possible strategies:
+% - Independent Trie per dimension.
+% - Concatenation of encoded coordinates.
+% - Interleaving coordinate bits.
+%
+% Discuss the impact of dimensionality on traversal
+% and candidate selection.
+
+    \subsection{Comparison with Conventional Similarity Search}
+
+% Compare the proposed approach with cosine similarity:
+%
+% - Search objective.
+% - Computational complexity.
+% - Precision control.
+% - Index construction.
+% - Memory requirements.
+% - Candidate recall.
+%
+% Clearly distinguish scalar numerical proximity
+% from vector similarity.
+
+    \section{Discussion}
+
+% Summarize the advantages and limitations:
+% - Unified binary key representation.
+% - Variable-length numerical encodings.
+% - Prefix-based traversal.
+% - Approximation controlled by Trie depth.
+% - Potential applicability to vector databases.
+%
+% Discuss limitations and open questions.
+
+    \section{Conclusion}
+
+% Summarize the contribution and identify future work:
+% - Further optimization of numerical encodings.
+% - Experimental evaluation.
+% - Multidimensional indexing.
+% - Comparison with ANN algorithms.
+
+    \bibliographystyle{plain}
+    \bibliography{article}
+
+\end{document}
