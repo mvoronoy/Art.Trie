@@ -30,8 +30,8 @@
     \titleodd{Using Trie Data Structure for Database Index Representation}
     \authoreven{M. Voroniy.}
     \keywords{Trie, Prefix Tree, Database Indexing,
-            Memory-Efficient Data Structures, Bitmap Indexing, Page-Oriented Storage}
-    \received{Oct 26, 2026}
+            Bitmap Indexing, Page-Oriented Storage}
+    \received{Dec 15, 2026}
 
     \abstract{Modern database systems rely heavily on well-established algorithms for
             representing and organizing data on external storage. At the same time,
@@ -70,6 +70,10 @@
     % ACM Computing Classification System (CCS)
     %        \begin{category}
     %        E.1, E.2, E.4, F.2.2, H.2.2, H.3.1
+    %       \end{category}
+    % UDC:
+    % \begin{category}
+    %	004.422.63:004.021:004.659
     %       \end{category}
 
 
@@ -952,7 +956,7 @@
     With this in mind, a Trie can be formally defined as a tuple:
 
     \begin{equation}
-        Trie \: < \Sigma, T, E, root, f >
+        Trie \: < \Sigma, T, E, V, root, f >
     \end{equation}
 
     where:
@@ -964,6 +968,8 @@
         $T$ is a set of nodes,
         \item
         \(E \subseteq T \times \Sigma \times T\) is a set of labeled edges,
+        \item
+        $V$ denote a generic value domain,
         \item
         \(root \in T\) is the root node, where lookup is starting,
         \item
@@ -991,6 +997,7 @@
             \bot, & \text{otherwise}.
         \end{array}\label{eq:mappingValue}
     \end{equation}
+    Where \(v \in V\).
 
     \subsubsection{Structural metadata retrieving}\label{sec:meta-retrieving}
     The properties of the data structures discussed in this article allow certain types of
