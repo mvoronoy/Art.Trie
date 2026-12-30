@@ -1,19 +1,54 @@
-\documentclass{article}
-\usepackage{Informat}
-\usepackage{epsfig}
-\usepackage{graphicx}%
-\usepackage{hyperref}
-\usepackage{multirow}%
-\usepackage{algorithm}%
-\usepackage{algpseudocode}%
-\usepackage{amsmath,amssymb,amsfonts}%
-%%%%%%%%%
+% -----------------------------------------------------------------------------
+% LICENSE: This work is licensed under a Creative Commons Attribution 4.0
+% International License (CC BY 4.0). You are free to share and adapt this
+% material for any purpose, even commercially, under the condition that you
+% give appropriate credit.
+% https://creativecommons.org
+% -----------------------------------------------------------------------------
 
-\newtheorem{definition}{Definition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
-\newtheorem{example}{Example}
+\documentclass[10pt, a4paper, oneside]{article}
+\usepackage[hidelinks]{hyperref}
+\usepackage{jucs2e}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{ulem}
+\usepackage{mathtools}
+\usepackage{amssymb,amsfonts}
+\usepackage{scalerel}
+\usepackage{setspace}
+\usepackage[strict]{changepage}
+\usepackage{caption}
+\usepackage[letterspace=-50]{microtype}
+\usepackage{fontspec}
+\usepackage{afterpage}
+\usepackage{ragged2e}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\setmainfont{Times New Roman}
+
+\usepackage{titlesec}
+
+\titleformat*{\section}{\Large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+
+\renewcommand{\baselinestretch}{0.9} 
+
+\usepackage[textwidth=8cm, margin=0cm, left=4.6cm, right=4.2cm, top=3.9cm, bottom=6.8cm, a4paper, headheight=0.5cm, headsep=0.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[format=plain, labelfont=it, textfont=it, justification=centering]{caption}
+\usepackage{breakcites}
+\usepackage{microtype}
+ 
+\apptocmd{\frame}{}{\justifying}{}
+
+
+\urlstyle{same}
+\pagestyle{fancy}
+
+% Title
+\newcommand\papertitle{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
 
 \newcommand{\Trie}{\mathcal{T}}
 \newcommand{\SigmaB}{\Sigma_{\mathrm{bin}}}
@@ -25,56 +60,67 @@
 
 \begin{document}
 
-    \title{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
-    \author{Maksym Voroniy \\
-    National Technical University
-    ``Kharkiv Polytechnic Institute'' \\
-    Kharkiv, Ukraine \\
-    maksym.voroniy.research@gmail.com
-    }
-    \titleodd{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
-    \authoreven{M. Voroniy.}
-    \keywords{Trie, order-preserving encoding, floating-point representation,
-        vector indexing, approximate similarity search, prefix-based retrieval.}
-    \received{Dec 29, 2026}
+% Submission date for the publisher's metadata: December 29, 2026.
+\title{{\fontsize{14pt}{14pt}\selectfont{\vspace*{-3mm}\papertitle\vspace*{-1mm}}}}
 
-    \abstract{
-        This article investigates order-preserving numerical
-        representations for Trie-based indexing structures.
-        Lexicographically Ordered Coding (LOC) is introduced
-        as a variable-length, prefix-free encoding of signed
-        and unsigned integers that preserves their natural
-        numerical ordering under lexicographical comparison.
+\author{{\bfseries\fontsize{10pt}{10pt}\selectfont{Maksym Voroniy}} \\
+   {\fontsize{9pt}{12pt}\selectfont{(National Technical University
+   ``Kharkiv Polytechnic Institute'', Kharkiv, Ukraine\\
+   maksym.voroniy.research@gmail.com)}}}
 
-        The encoding principles are extended to floating-point
-        values through a hierarchical representation of
-        numerical categories, exponents, and significands.
+\label{first}
+\maketitle
 
-        A coordinate-oriented representation of multidimensional
-        vectors is then proposed, enabling configurable numerical
-        approximation through prefix-based and interval-based
-        Trie traversal.
+{\fontfamily{ptm}\selectfont
+\begin{abstract}
+{\fontsize{9pt}{9pt}\selectfont{\vspace*{-2mm}
+This article investigates order-preserving numerical
+representations for Trie-based indexing structures.
+Lexicographically Ordered Coding (LOC) is introduced
+as a variable-length, prefix-free encoding of signed
+and unsigned integers that preserves their natural
+numerical ordering under lexicographical comparison.
 
-        The resulting indexing architecture supports magnitude-sensitive
-        retrieval without mandatory vector normalization and
-        provides a mechanism for constructing candidate sets
-        for conventional vector similarity evaluation.
+The encoding principles are extended to floating-point
+values through a hierarchical representation of
+numerical categories, exponents, and significands.
 
-        The proposed approach establishes a connection between
-        numerical encoding, ordered indexing, and approximate
-        vector retrieval within a common Trie structure.
-    }
+A coordinate-oriented representation of multidimensional
+vectors is then proposed, enabling configurable numerical
+approximation through prefix-based and interval-based
+Trie traversal.
 
-    \maketitle
+The resulting indexing architecture supports magnitude-sensitive
+retrieval without mandatory vector normalization and
+provides a mechanism for constructing candidate sets
+for conventional vector similarity evaluation.
 
-    % ACM Computing Classification System (CCS)
-    %        \begin{category}
-    %        E.1, E.2, E.4, F.2.2, H.2.2, H.3.1
-    %       \end{category}
-    % UDC:
-    % \begin{category}
-    %   004.422.63:004.021:004.659
-    %       \end{category}
+The proposed approach establishes a connection between
+numerical encoding, ordered indexing, and approximate
+vector retrieval within a common Trie structure.
+}}
+\end{abstract}}
+
+{\fontfamily{ptm}\selectfont
+\begin{keywords}
+{\fontsize{9pt}{9pt}\selectfont{
+Trie, order-preserving encoding, floating-point representation,
+vector indexing, approximate similarity search, prefix-based retrieval}}
+\end{keywords}}
+
+{\fontfamily{ptm}\selectfont
+\begin{category}
+{\fontsize{9pt}{9pt}\selectfont{
+E.1, E.2, E.4, F.2.2, H.2.2, H.3.1}}
+\end{category}}
+
+% UDC: 004.422.63:004.021:004.659
+
+{\fontfamily{ptm}\selectfont
+\begin{doi}
+{\fontsize{9pt}{9pt}\selectfont{
+10.3897/jucs.\textless SubmissionNumber\textgreater}}
+\end{doi}}
 
     \section{Introduction}
 
@@ -142,9 +188,10 @@
 
     \begin{figure}[htb]
         \begin{center}
-            \includegraphics[width=\columnwidth]{01.5-word}
+            \includegraphics[width=0.7\textwidth]{01.5-word}
         \end{center}
-        \caption{Example of Trie representing a set of English words}
+        \captionsetup{font=small}
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Example of Trie representing a set of English words}}}
         \label{fig:5word}
     \end{figure}
 
@@ -193,7 +240,7 @@
             \hline
         \end{tabular}
 
-        \caption{Examples of Trie transitions}
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Examples of Trie transitions}}}
         \label{tab:transitionExamples}
     \end{table}
 
@@ -412,9 +459,10 @@
 
     \begin{figure}[htb]
         \begin{center}
-            \includegraphics[width=\columnwidth]{02.fixed-uint}
+            \includegraphics[width=0.8\textwidth]{02.fixed-uint}
         \end{center}
-        \caption{Fixed-width integer representation in a Trie}
+        \captionsetup{font=small}
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Fixed-width integer representation in a Trie}}}
         \label{fig:fixed-uint}
     \end{figure}
 
@@ -567,7 +615,6 @@
     it does not preserve numerical ordering under lexicographical
     comparison, since the ordering of negative magnitudes
     must be reversed.
-
     The proposed approach instead uses opposite unary prefix
     conventions for non-negative and negative values:
 
@@ -607,7 +654,6 @@
     non-negative integers, its representation is specified
     explicitly in Equation~(\ref{eq:LOC}) to emphasize its
     position between negative and positive values.
-
     According to Equation~(\ref{eq:bitLength}), $L(0)=1$
     and $L(1)=1$. Consequently,
 
@@ -637,7 +683,7 @@
     \begin{table}[ht]
         \centering
         \setlength\tabcolsep{6pt}
-        \resizebox{\columnwidth}{!}{
+
             \begin{tabular}{|l|l|l|}
                 \hline
                 \bfseries Number &
@@ -667,9 +713,9 @@
 
                 \hline
             \end{tabular}
-        }
-        \caption{Examples of LOC encoding compared with
-        an 8-bit two's complement representation}
+
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Examples of LOC encoding compared with
+        an 8-bit two's complement representation}}}
         \label{tab:LOCExamples}
     \end{table}
 
@@ -682,19 +728,16 @@
     The primary objective of the proposed encoding is to
     preserve the natural numerical ordering of signed integers
     under lexicographical comparison.
-
     All negative values are represented by codewords starting
     with zero, whereas zero and positive values are represented
     by codewords starting with one. Therefore, negative values
     lexicographically precede non-negative values.
-
     Among negative values, larger magnitudes produce longer
     leading zero prefixes. Since zero precedes one in
     lexicographical ordering, values of larger negative
     magnitude precede those of smaller negative magnitude.
     For equal binary magnitude lengths, complementing the
     binary representation reverses the magnitude ordering.
-
     Non-negative values use leading one prefixes.
     Longer prefixes therefore place larger values after
     smaller ones. For equal binary lengths, the ordinary
@@ -720,7 +763,6 @@
     terminating bit unambiguously identifies the end of
     the unary prefix. Consequently, no valid LOC codeword
     can be a proper prefix of another valid LOC codeword.
-
     The proposed representation provides a direct mechanism
     for indexing signed integers using binary Trie keys.
     In particular, it enables:
@@ -750,7 +792,6 @@
     prefixes are represented collectively within a Trie.
     Consequently, individual codeword length alone does not
     determine the memory efficiency of the indexing structure.
-
     Thus, the proposed encoding addresses two complementary
     objectives: preserving numerical ordering for Trie-based
     operations and facilitating compact representations
@@ -887,8 +928,6 @@
     For the purposes of LOC, the normalized significand
     is represented as an unsigned integer rather than
     as its fractional field alone.
-
-
     For encoding purposes, Equation~(\ref{eq:IEEE754})
     is reformulated as follows:
 
@@ -901,10 +940,9 @@
     where $e'$ is the exponent of the normalized
     representation with a significand in $[1/2,1)$,
     $L$ is the number of bits used to represent
-    the complete significand, and $f$ is the unsigned
+    the complete significand, and $f'$ is the unsigned
     integer obtained by scaling that significand
     by $2^L$ without loss of precision.
-
     For normal floating-point values,
     $e' = e + 1$.
 
@@ -912,7 +950,6 @@
     the definition previously established for integer
     encoding and includes the leading one of the
     normalized significand.
-
     The proposed encoding of a floating-point value $x$
     is constructed as follows:
 
@@ -935,15 +972,12 @@
     encoding. The exponent is negated, while the binary representation
     of the complete significand is complemented over
     exactly $L$ bits to reverse their respective ordering.
-
     The discriminator $D(x)$ is a constant prefix identifying
     the numerical category of the encoded value.
-
     Unlike integer encoding, where $L(x)$ is determined
     by the magnitude of the encoded value, the length
     of the binary significand representation is determined
     by the selected floating-point precision.
-
     The binary representation of the significand retains
     trailing zero bits up to the selected precision.
     For negative values, bitwise complementation is applied
@@ -984,7 +1018,7 @@
     \begin{table}[ht]
         \centering
         \setlength\tabcolsep{6pt}
-        \resizebox{\columnwidth}{!}{
+
             \begin{tabular}{|l|l|}
                 \hline
                 \bfseries Category of $x$ &
@@ -1023,15 +1057,14 @@
 
                 \hline
             \end{tabular}
-        }
-        \caption{Discriminator taxonomy for floating-point values}
+
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Discriminator taxonomy for floating-point values}}}
         \label{tab:Discriminator}
     \end{table}
 
     The discriminator constitutes a prefix-free code requiring
     three bits for finite numerical values, including signed
     zeros, and four bits for infinities and NaNs.
-
     An important property of such a construction can be
     established using Kraft's inequality
     \cite[Section~5.2]{cover2006elements}, which defines
@@ -1052,7 +1085,6 @@
     binary prefix space. The inequality therefore expresses
     the constraint that non-overlapping prefixes cannot
     collectively exceed the available prefix space.
-
     For the discriminator taxonomy presented in
     Table~\ref{tab:Discriminator}, six codewords have a length
     of three bits, while the remaining four have a length
@@ -1069,13 +1101,11 @@
     this means that the discriminator taxonomy partitions
     the entire binary prefix space without leaving unused
     prefix regions.
-
     Consequently, the numerical category can be determined
     unambiguously by examining at most four leading bits,
     without introducing an additional separator between
     the discriminator and the subsequent components of
     the encoded value.
-
     Requiring at most four bits, the discriminator provides a
     unified ordering of finite floating-point
     values and special values within the same Trie key space.
@@ -1085,7 +1115,6 @@
     The order-preserving numerical representations introduced
     in the preceding sections can be extended to the indexing
     of multidimensional vectors.
-
     Let a collection of vectors be defined as
 
     \[
@@ -1105,11 +1134,9 @@
     finite. In sparse vector representations,
     both signed zero values are treated as numerical
     zero.
-
     To represent a vector within a Trie, each coordinate
     value must be associated with its corresponding position
     and vector identifier.
-
     Due to the recursive nature of the Trie, the proposed
     representation can be embedded into a more general
     hierarchical key space. An additional prefix may identify
@@ -1135,11 +1162,9 @@
     advantages when the coordinate indices are distributed
     unevenly or when the dimensionality of the indexed
     vectors is large.
-
     The choice of representation depends not only on
     individual codeword lengths but also on the resulting
     structural compactness of the Trie.
-
     Assuming that LOC is selected for the representation
     of coordinate positions and vector identifiers,
     each vector $\mathbf{X}_i$ generates a collection
@@ -1172,11 +1197,9 @@
     Unlike a representation in which an entire vector
     constitutes a single Trie key, the proposed construction
     distributes its coordinates across multiple keys.
-
     Consequently, vectors sharing identical coordinate
     positions and numerically related coordinate values
     may share common prefixes within the Trie.
-
     This construction provides a coordinate-oriented
     indexing structure in which vector identifiers are
     associated with lexicographically ordered numerical
@@ -1199,7 +1222,6 @@
     During reconstruction or query processing, the absence
     of an explicitly represented coordinate for a particular
     vector is interpreted as a zero value.
-
     Consequently, the number of keys required to represent
     a sparse vector is reduced from $d$ to
 
@@ -1219,9 +1241,10 @@
 
     \begin{figure}[htb]
         \begin{center}
-            \includegraphics[width=0.5\textwidth]{03.vectors}
+            \includegraphics[width=0.8\textwidth]{03.vectors}
         \end{center}
-        \caption{Trie representation of vectors $X_{1}$, $X_{2}$, $X_{3}$}
+        \captionsetup{font=small}
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Trie representation of vectors $X_{1}$, $X_{2}$, $X_{3}$}}}
         \label{fig:vectors}
     \end{figure}
 
@@ -1229,7 +1252,6 @@
     remain available independently of its explicitly
     represented coordinates, including the case of an
     all-zero vector.
-
     The proposed representation provides a foundation
     for several vector retrieval strategies based on
     prefix traversal and the numerical ordering of
@@ -1250,7 +1272,6 @@
     The retrieval process identifies relevant document
     fragments by evaluating the similarity between their
     vector representations and that of the query.
-
     One of the widely adopted similarity measures in
     this context is cosine similarity, which quantifies
     the directional correspondence between two vectors
@@ -1281,7 +1302,6 @@
     similarity evaluation introduces a computational cost
     proportional to both the dimensionality of the vector
     space and the size of the indexed collection.
-
     Consequently, the efficiency of vector indexing and
     retrieval mechanisms becomes an important factor
     in the scalability of RAG architectures.
@@ -1290,20 +1310,18 @@
     an alternative retrieval mechanism in which the
     numerical structure of vector coordinates can be
     exploited directly during index traversal.
-
     Rather than relying exclusively on arithmetic
     operations over vector coordinates, the proposed
     approach investigates the possibility of estimating
     vector similarity through prefix matching and the
     accumulation of occurrences of vector identifiers.
-
     The depth of prefix matching becomes a configurable search
     parameter, as illustrated in Table~\ref{tab:approximationDegrees}.
 
     \begin{table}[ht]
         \centering
         \setlength\tabcolsep{6pt}
-        \resizebox{\columnwidth}{!}{
+
             \begin{tabular}{|l|l|}
                 \hline
                 \bfseries Matching criterion &
@@ -1323,8 +1341,8 @@
                 \\
                 \hline
             \end{tabular}
-        }
-        \caption{Degrees of numerical approximation}
+
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Degrees of numerical approximation}}}
         \label{tab:approximationDegrees}
     \end{table}
 
@@ -1334,7 +1352,6 @@
     similarity estimation strategy or as a preliminary
     candidate selection stage for conventional
     similarity-based retrieval.
-
     The candidate set may be constructed by selecting
     a predefined number of vector identifiers with the
     highest accumulated scores or by applying a minimum
@@ -1350,11 +1367,9 @@
     are encoded independently of the significand length,
     prefix-based retrieval can
     operate at different levels of numerical precision.
-
     In particular, queries restricted to the discriminator
     and the encoded exponent do not depend on the number
     of bits allocated to the significand.
-
     This property provides a foundation for supporting
     different floating-point precisions within a common
     indexing architecture.
@@ -1379,7 +1394,6 @@
     difference, a relative difference expressed as a
     percentage, a common binary exponent, or a selected
     number of matching significand bits.
-
     These criteria can be applied through prefix-based
     or interval-based traversal of the Trie without
     requiring exhaustive comparison of the original
@@ -1416,7 +1430,6 @@
     cosine similarity with a coordinate matching score
     obtained using an absolute numerical tolerance of
     two units.
-
     Each coordinate falling within the selected
     numerical interval, including its boundaries,
     contributes one occurrence of the corresponding
@@ -1425,7 +1438,7 @@
     \begin{table}[ht]
         \centering
         \setlength\tabcolsep{6pt}
-        \resizebox{\columnwidth}{!}{
+
             \begin{tabular}{|l|c|c|}
                 \hline
                 \bfseries Vector &
@@ -1437,9 +1450,9 @@
                 $\mathbf{X}_3$ & 0.91 & 3 \\
                 \hline
             \end{tabular}
-        }
-        \caption{Comparison of cosine similarity and
-        interval-based coordinate matching}
+
+        \caption{\fontsize{10pt}{11pt}\selectfont{\itshape{Comparison of cosine similarity and
+        interval-based coordinate matching}}}
         \label{tab:vectorQuery}
     \end{table}
 
@@ -1452,14 +1465,12 @@
     dimensionality $d$, exhaustive similarity
     evaluation requires $O(nd)$ arithmetic operations.
 
-
     Let $c = |\mathcal{C}(\mathbf{Y})|$ denote the
     number of selected candidate vectors and let
     $A_{\mathrm{Trie}}$ denote the computational cost
     of query encoding, Trie traversal, candidate
     enumeration, score accumulation, and candidate
     set construction.
-
     Assuming efficient access to the original vectors,
     the computational complexity of the two-stage
     retrieval process can be expressed as
@@ -1472,7 +1483,6 @@
     In the worst case, broadly selected numerical
     intervals may include most of the indexed vectors,
     reducing the effectiveness of candidate selection.
-
     A reduction in computational cost may therefore
     be achieved when the candidate set is substantially
     smaller than the original collection and the cost
@@ -1480,12 +1490,10 @@
 
     An additional property of the proposed representation
     is its suitability for parallel query processing.
-
     Since distinct encoded coordinate positions identify
     disjoint Trie subtrees, coordinate-specific searches
     can be performed independently by multiple
     processing units.
-
     For a read-only Trie, such traversal does not
     require mutual exclusion between concurrent
     search operations. Intermediate scores can be
@@ -1496,7 +1504,6 @@
     therefore becomes an application-specific search
     policy rather than a restriction imposed by the
     indexing structure.
-
     When used in conjunction with conventional
     similarity measures, the proposed mechanism
     constitutes an approximate candidate selection
@@ -1509,7 +1516,6 @@
     Vector normalization is commonly applied in
     similarity-based retrieval to eliminate the influence
     of absolute vector magnitude.
-
     However, normalization may also eliminate numerical
     information that is relevant to particular application
     domains.
@@ -1532,10 +1538,8 @@
     not intended to be mathematically equivalent to
     cosine similarity; it represents a different notion
     of numerical correspondence.
-
     After unit-length normalization, both vectors
     become identical.
-
     However, their original LOC representations remain
     distinguishable because their numerical magnitudes
     are preserved.
@@ -1544,12 +1548,11 @@
     tolerance of two units used in
     Table~\ref{tab:vectorQuery} results in no matching
     coordinates between these vectors.
-
     This example illustrates the distinction between
     directional similarity and magnitude-sensitive
     numerical correspondence.
 
-    The proposed Trie representation does not require
+    This representation does not require
     vectors to be normalized before indexing. Each
     coordinate is represented according to its original
     numerical value, preserving both its magnitude
@@ -1559,7 +1562,6 @@
     magnitude-sensitive retrieval while remaining
     applicable to normalized vectors and conventional
     similarity measures.
-
     Vector normalization can therefore be considered
     an application-specific search policy rather than
     a prerequisite imposed by the indexing structure.
@@ -1568,7 +1570,6 @@
     vectors establishes a unified representation for
     coordinate positions, numerical values, and vector
     identifiers within a common Trie hierarchy.
-
     By exposing the internal numerical structure of
     encoded coordinates through prefix-based and
     interval-based traversal, this representation
@@ -1578,11 +1579,10 @@
 
     \section{Conclusion}
 
-    This study investigated the representation of numerical
+        This study investigated the representation of numerical
     values within Trie-based indexing structures, with
     particular emphasis on preserving numerical ordering
     through lexicographical encoding.
-
     The study demonstrated that the applicability of
     a Trie is not restricted to textual or symbolic
     keys. Through appropriate numerical encoding,
@@ -1590,18 +1590,16 @@
     for indexing integers, floating-point values, and
     multidimensional vectors.
 
-    The proposed Lexicographically Ordered Coding (LOC)
+        The proposed Lexicographically Ordered Coding (LOC)
     establishes a variable-length representation of
     integer values that preserves their natural numerical
     ordering.
-
     The encoding combines unary representation of
     the binary magnitude length with the corresponding
     binary payload, while the extension to signed
     integers introduces transformations that preserve
     ordering across negative and non-negative numerical
     domains.
-
     In addition to its order-preserving property,
     the integer LOC representation constitutes a
     prefix-free code, enabling the unambiguous
@@ -1612,15 +1610,12 @@
     introduces a discriminator that partitions the
     numerical domain into ordered categories, including
     signed zeros, infinities, and NaNs.
-
     The discriminator constitutes a complete prefix-free
     code with a maximum codeword length of four bits.
-
     The separation of the discriminator, exponent,
     and significand exposes the hierarchical
     numerical structure of floating-point values
     through their encoded representation.
-
     Furthermore, encoding the exponent independently
     of the significand length allows
     prefix-based retrieval to operate at different
@@ -1633,13 +1628,11 @@
     the distinction between the compactness of individual
     codewords and the structural compactness of their
     collective Trie representation.
-
     Even relatively long numerical codewords may
     share substantial prefixes when the indexed
     values are concentrated within particular
     numerical intervals.
-
-    Consequently, the efficiency of numerical encoding
+        Consequently, the efficiency of numerical encoding
     within a Trie should be evaluated not exclusively
     in terms of individual codeword lengths, but also
     with respect to the resulting index structure
@@ -1649,11 +1642,9 @@
     extended to multidimensional vectors through the
     composition of encoded coordinate positions,
     coordinate values, and vector identifiers.
-
     This construction provides a coordinate-oriented
     indexing mechanism applicable to both dense and
     sparse vector representations.
-
     By exposing the internal numerical structure
     of vector coordinates, the proposed approach
     provides a foundation for prefix-based and
@@ -1664,27 +1655,22 @@
     through the depth of Trie traversal, whereas
     interval-based retrieval allows numerical
     tolerances to be specified explicitly.
-
     Rather than relying exclusively on arithmetic
     operations over vector coordinates, the proposed
     retrieval strategies exploit the structural
     properties of the index itself.
-
     Such strategies may serve either as independent
     similarity estimation mechanisms or as preliminary
     candidate selection stages for conventional
     similarity-based retrieval.
-
     Furthermore, the proposed representation does
     not impose vector normalization as a prerequisite
     for indexing, thereby preserving numerical
     information that may be relevant to magnitude-sensitive
     retrieval.
-
     The independence of coordinate-specific Trie
     subtrees also provides opportunities for parallel
     query processing on modern multicore architectures.
-
     These properties are particularly relevant in
     the context of contemporary machine learning
     applications and Retrieval-Augmented Generation
@@ -1695,12 +1681,10 @@
     The proposed vector retrieval mechanisms represent
     conceptual extensions of the established numerical
     encoding principles.
-
     Their practical efficiency depends on the statistical
     distribution of indexed values, vector dimensionality,
     numerical precision, sparsity, and the selected
     approximation criteria.
-
     The contribution of the proposed representation
     lies in its ability to express numerical approximation
     and candidate selection directly through the
@@ -1715,7 +1699,67 @@
     numerical ordering, approximation, and retrieval
     directly into the structure of a Trie.
 
-    \bibliographystyle{unsrt}
-    \bibliography{article}
+\begin{thebibliography}{}{
+\fontsize{9pt}{10pt}\selectfont
+
+\bibitem[Leis et al. 2013]{leis2013adaptive} Leis, V., Kemper, A.,
+Neumann, T.: ``The Adaptive Radix Tree: ARTful Indexing for Main-Memory
+Databases''; 2013 IEEE 29th International Conference on Data Engineering
+(ICDE), IEEE, 38--49 (2013).
+\url{https://doi.org/10.1109/ICDE.2013.6544812}.
+
+\bibitem[Seymour 2008]{seymour2008efficient} Seymour, P.:
+``Efficient Lexicographic Encoding of Numbers''; Online manuscript
+(Jun 2008). \url{https://prataprc.github.io/jsonsort.io/collate.pdf}.
+
+\bibitem[Bawa et al. 2005]{bawa2005lshforest} Bawa, M., Condie, T.,
+Ganesan, P.: ``LSH Forest: Self-Tuning Indexes for Similarity Search'';
+Proceedings of the 14th International Conference on World Wide Web,
+ACM, 651--660 (2005). \url{https://doi.org/10.1145/1060745.1060840}.
+
+\bibitem[Morrison 1968]{Morrison_Donald_PATRICIA} Morrison, D. R.:
+``PATRICIA---Practical Algorithm To Retrieve Information Coded in
+Alphanumeric''; J. ACM 15, 4 (Oct 1968), 514--534.
+\url{https://doi.org/10.1145/321479.321481}.
+
+\bibitem[Elias 1975]{elias1975universal} Elias, P.:
+``Universal codeword sets and representations of the integers'';
+IEEE Transactions on Information Theory 21, 2 (Mar 1975), 194--203.
+\url{https://doi.org/10.1109/TIT.1975.1055349}.
+
+\bibitem[Teuhola 1978]{teuhola1978compression} Teuhola, J.:
+``A Compression Method for Clustered Bit-Vectors'';
+Information Processing Letters 7, 6 (Oct 1978), 308--311.
+\url{https://doi.org/10.1016/0020-0190(78)90024-8}.
+
+\bibitem[Golomb 1966]{golomb1966run} Golomb, S. W.:
+``Run-length encodings''; IEEE Transactions on Information Theory
+12, 3 (Jul 1966), 399--401.
+\url{https://doi.org/10.1109/TIT.1966.1053907}.
+
+\bibitem[IEEE 2019]{ANSIIEEE7542019} IEEE:
+``IEEE Standard for Floating-Point Arithmetic''; IEEE Std 754-2019 (2019).
+\url{https://doi.org/10.1109/IEEESTD.2019.8766229}.
+
+\bibitem[Cover and Thomas 2006]{cover2006elements} Cover, T. M.,
+Thomas, J. A.: ``Elements of Information Theory''; 2nd ed.,
+John Wiley \& Sons (2006). \url{https://doi.org/10.1002/047174882X}.
+
+\bibitem[\c{S}akar and Emekci 2025]{sakar2025maximizing}
+\c{S}akar, T., Emekci, H.: ``Maximizing RAG efficiency: A comparative
+analysis of RAG methods''; Natural Language Processing 31, 1 (2025), 1--25.
+\url{https://doi.org/10.1017/nlp.2024.53}.
+
+\bibitem[Radeva et al. 2024]{radeva2024web} Radeva, I., Popchev, I.,
+Doukovska, L., Dimitrova, M.: ``Web Application for Retrieval-Augmented
+Generation: Implementation and Testing''; Electronics 13, 7 (2024), 1361.
+\url{https://doi.org/10.3390/electronics13071361}.
+
+\bibitem[Lemieux and Overton 2026]{lemieux2026riselowprecisionfloating}
+Lemieux, G., Overton, M. L.: ``The Rise of Low Precision Floating Point'';
+arXiv preprint arXiv:2611.00301 (2026).
+\url{https://arxiv.org/abs/2611.00301}.
+
+}\end{thebibliography}
 
 \end{document}
