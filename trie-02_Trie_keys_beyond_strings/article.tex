@@ -27,7 +27,9 @@
 
     \title{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
     \author{Maksym Voroniy \\
-    NTU "KhPI, Ukraine"\\
+    National Technical University
+    ``Kharkiv Polytechnic Institute'' \\
+    Kharkiv, Ukraine \\
     maksym.voroniy.research@gmail.com
     }
     \titleodd{Trie-Based Binary Key Representation: From Integer Encoding to Approximate Vector Search}
@@ -85,30 +87,35 @@
     \cite{leis2013adaptive} employs transformations of
     integers and floating-point values to enable binary
     comparison and ordered retrieval. Variable-length
-    lexicographic representations of numerical values
-    have also been investigated in
-    \cite{seymour2008efficient}.
+    lexicographic representations of
+    signed integers and floating-point values, including
+    length-prefixed representations and transformations
+    for negative values, have also been investigated
+    in \cite{seymour2008efficient}.
 
     Prefix-oriented structures have additionally been
     applied to approximate similarity search, as demonstrated
     by LSH Forest \cite{bawa2005lshforest}, where prefix
     trees organize locality-sensitive hash signatures.
 
-    In contrast, the present study investigates the direct
-    use of order-preserving numerical encodings as Trie
-    keys, allowing the internal numerical structure of
-    individual coordinates to participate in ordered
-    retrieval, numerical approximation, and vector
-    candidate selection.
+    The principal distinction of the proposed approach
+    is that numerical approximation is expressed
+    directly through the structure of encoded keys
+    rather than through a separate transformation of
+    vectors into similarity-preserving signatures
+    or proximity graphs.
 
     A Trie is a tree-based data structure commonly associated with
     string processing and prefix-based indexing. However, its underlying
     principle is more general: a Trie provides a way to organize and
     navigate finite sequences of symbols over a given alphabet.
 
-    Let $T$ be a non-empty set of graph nodes with at lest one distinguished node "root".
-    Let $\Sigma$ be a finite alphabet. Each node of the tree can have from zero to $|\Sigma|$ outgoing edges,
-    each labeled with a distinct symbol from $\Sigma$, so we define set $E$ of all edges.
+    Let $T$ be the node set of a finite rooted tree
+    with a distinguished root node denoted by $root$.
+    Let $\Sigma$ be a finite alphabet. Each node may
+    have up to $|\Sigma|$ outgoing edges, each labeled
+    with a distinct symbol from $\Sigma$.
+    Let $E$ denote the set of all such edges.
 
     A key is a non-empty finite sequence of symbols:
 
@@ -171,7 +178,7 @@
         is deterministic.
     \end{itemize}
 
-    Examples of application $f$ to definitions from Figure~\ref{fig:5word} are shown in Table~\ref{tab:transitionExamples}.
+    Examples of applying $f$ to definitions from Figure~\ref{fig:5word} are shown in Table~\ref{tab:transitionExamples}.
 
     \begin{table}[ht]
         \centering
@@ -227,15 +234,17 @@
     For consistency of recursive traversal, we define
     $f(\bot,b)=\bot$ for every $b \in \Sigma$.
 
-    Returning to the example in Figure~\ref{fig:5word} terminal keys are marked
-    as grey, emphasizing that regardless path for $"comp"$ exists Trie has no a complete key there.
-    Whereas $"cat"$  dedicated for terminal position.
-
+    Returning to the example in Figure~\ref{fig:5word},
+    terminal positions are highlighted in grey.
+    Although the path corresponding to "comp" exists,
+    no value is associated with its final symbol.
+    In contrast, "cat" represents a complete key
+    with an associated value.
 
     The example also illustrates the importance of path compression using the
     PATRICIA (Practical Algorithm to Retrieve Information Coded
     in Alphanumeric) approach
-    \cite{Morrison_Donald_PATRICIA,HIMANSHU_CHATURVEDI_BANDYOPADHYAY_JAIN_2017}.
+    \cite{Morrison_Donald_PATRICIA}.
     Instead of representing every symbol along a non-branching
     path with an individual node, several consecutive symbols
     can be represented by a single compressed edge. For example,
@@ -245,7 +254,7 @@
     Such compression reduces the number of physical nodes required
     without changing the logical sequence represented by the Trie.
 
-    \section{Search Trie Operations}
+    \section{Trie search operations}
 
     The sequence-oriented organization of Trie nodes provides
     several useful properties that make this data structure
@@ -320,7 +329,7 @@
         \]
 
         where $g_{\min}(u)$ returns the child associated with
-        the smallest available symbol, while $g_{\max}(n)$
+        the smallest available symbol, while $g_{\max}(u)$
         returns the child associated with the largest available
         symbol.
         Since an empty Trie is the only case without any value
@@ -331,14 +340,14 @@
 
     \end{itemize}
 
-    These properties explain why Trie has become a popular
+    These properties explain why the Trie has become a popular
     data structure for string processing and indexing. Its
     organization naturally supports exact lookup, prefix-based
     retrieval, and lexicographical navigation without requiring
-    the global reorganization of nodes when keys are inserted
+    the global restructuring of the index when keys are inserted
     or removed.
 
-    \section{Beyond String Representation}
+    \section{Beyond string representation}
 
     Although Trie is traditionally introduced as a data structure
     for storing strings, its definition does not impose any
@@ -359,16 +368,16 @@
         traversal depth and intermediate node count.
     \end{enumerate}
 
-    All these requirements ensure - if the encoding
-    preserves numerical ordering, a Trie can perform ordered traversal,
-    and prefixed, minimum and maximum values retrieval without decoding individual
-    keys.
+    An order-preserving encoding allows a Trie to
+    perform ordered traversal, prefix-based retrieval,
+    and minimum and maximum key selection without
+    decoding individual keys.
 
     The following sections introduce an encoding based on unary
     prefixes and binary magnitude representations, followed by its
     extension to signed integers and real numbers.
 
-    \section{Unsigned Integer Encoding}
+    \section{Unsigned integer encoding}
 
     \subsection{Fixed-width binary representation}
     \label{sec:Fixed_Width_Binary_Representation}
@@ -405,21 +414,21 @@
         \begin{center}
             \includegraphics[width=\columnwidth]{02.fixed-uint}
         \end{center}
-        \caption{Store fixed numbers}
+        \caption{Fixed-width integer representation in a Trie}
         \label{fig:fixed-uint}
     \end{figure}
 
     Fixed-width binary representation provides a straightforward way to encode integer values.
     However, it is not always the most space-efficient choice for Trie keys but can be preferable when constant-time
     positional access, predictable memory layout, or direct bitwise operations are more important than storage efficiency.
-    In this figure every value occupies the same number of bits regardless of its magnitude or statistical frequency.
+    In this example, every value occupies the same number of bits regardless of its magnitude or statistical frequency.
     Consequently, when the actual numerical values are concentrated within a relatively small range, a significant
     portion of the allocated  representation may remain unused.
     Variable-length integer encoding addresses this
     limitation by adapting the number of bits to the represented value, potentially reducing both the average key
     length and the memory required for Trie storage.
 
-    \subsubsection{Variable-length integer encoding}
+    \subsection{Variable-length integer encoding}
     \label{sec:Variable_Length_Integer_Encoding}
 
     Throughout this article, concatenation of bit sequences is denoted
@@ -450,7 +459,7 @@
 
     \begin{enumerate}
         \item A unary representation of the binary length,
-        consisting of $L(x)$ consecutive one bits.
+        consisting of $L(x)$ consecutive bits set to one.
 
         \item The ordinary binary representation of $x$,
         consisting of exactly $L(x)$ bits, denoted by
@@ -505,7 +514,7 @@
 
     \begin{itemize}
         \item \textit{Unary prefix polarity.}
-        LOC uses leading one bits rather than zero bits
+        LOC uses leading bits set to one rather than zero bits
         to represent the binary length. This distinction
         is essential for preserving the numerical ordering
         of non-negative integers and will also play a
@@ -550,7 +559,7 @@
     corresponding binary representations.
 
 
-    \section{Signed Integer Encoding}
+    \section{Signed integer encoding}
 
     A straightforward extension of unsigned integer encoding
     would be to prepend a sign bit. Although such an approach
@@ -563,7 +572,7 @@
     conventions for non-negative and negative values:
 
     \begin{itemize}
-        \item Non-negative values use leading one bits to encode
+        \item Non-negative values use leading bits set to one to encode
         their binary magnitude length.
 
         \item Negative values use leading zero bits to encode
@@ -668,7 +677,7 @@
 
 
 
-    \subsection{Implications for Trie Representation}
+    \subsection{Implications for Trie representation}
 
     The primary objective of the proposed encoding is to
     preserve the natural numerical ordering of signed integers
@@ -818,7 +827,7 @@
     its practical implementation.
 
 
-    \section{Floating-Point Encoding}
+    \section{Floating-point encoding}
 
     The fundamental principles of order-preserving numerical
     encoding were established in the preceding section.
@@ -844,7 +853,6 @@
         \item $f$ is the fractional part of the significand.
     \end{itemize}
 
-
     Before extending LOC to floating-point values, several
     properties of their numerical representation should
     be considered.
@@ -869,19 +877,41 @@
         Its ordering must therefore also be reversed for
         negative values.
 
-        \item The IEEE 754 standard defines special values,
-        including signed infinities, signed zeros, and NaNs,
-        which must be accommodated within the encoded
-        key space.
+        \item The IEEE 754 standard defines subnormal
+        values as well as special representations,
+        including signed infinities, signed zeros,
+        and NaNs. Subnormal values can be mathematically
+        normalized before LOC encoding.
     \end{itemize}
 
+    For the purposes of LOC, the normalized significand
+    is represented as an unsigned integer rather than
+    as its fractional field alone.
 
-    Subnormal floating-point values are represented without
-    an implicit leading one in their significand.
-    Nevertheless, they can be mathematically normalized
-    according to Equation~(\ref{eq:IEEE754}) before encoding,
-    allowing the same encoding principles to be applied
-    to all finite nonzero values.
+
+    For encoding purposes, Equation~(\ref{eq:IEEE754})
+    is reformulated as follows:
+
+    \begin{equation}
+        x = (-1)^s \cdot 2^{e'-L} \cdot f',
+        \qquad 2^{L-1} \leq f' < 2^L,
+        \label{eq:LOCSignificand}
+    \end{equation}
+
+    where $e'$ is the exponent of the normalized
+    representation with a significand in $[1/2,1)$,
+    $L$ is the number of bits used to represent
+    the complete significand, and $f$ is the unsigned
+    integer obtained by scaling that significand
+    by $2^L$ without loss of precision.
+
+    For normal floating-point values,
+    $e' = e + 1$.
+
+    Consequently, $\operatorname{bin}_L(f)$ follows
+    the definition previously established for integer
+    encoding and includes the leading one of the
+    normalized significand.
 
     The proposed encoding of a floating-point value $x$
     is constructed as follows:
@@ -902,16 +932,12 @@
     \end{equation}
 
     Following the conventions established for signed integer
-    encoding, both the exponent and the binary representation
-    of the fractional significand are transformed for negative
-    values to reverse their respective ordering.
+    encoding. The exponent is negated, while the binary representation
+    of the complete significand is complemented over
+    exactly $L$ bits to reverse their respective ordering.
 
     The discriminator $D(x)$ is a constant prefix identifying
     the numerical category of the encoded value.
-
-    The exponent is negated, while the binary representation
-    of the fractional significand is complemented over
-    exactly $L$ bits.
 
     Unlike integer encoding, where $L(x)$ is determined
     by the magnitude of the encoded value, the length
@@ -1050,11 +1076,11 @@
     the discriminator and the subsequent components of
     the encoded value.
 
-    With an overhead of at most four bits, the discriminator
-    provides a unified ordering of finite floating-point
+    Requiring at most four bits, the discriminator provides a
+    unified ordering of finite floating-point
     values and special values within the same Trie key space.
 
-    \section{Extension to Multidimensional Vectors}
+    \section{Extension to multidimensional vectors}
 
     The order-preserving numerical representations introduced
     in the preceding sections can be extended to the indexing
@@ -1073,6 +1099,12 @@
         \mathbf{X}_i =
         (x_{i,1},x_{i,2},\ldots,x_{i,d}).
     \]
+
+    For the purposes of vector similarity and distance
+    evaluation, coordinate values are assumed to be
+    finite. In sparse vector representations,
+    both signed zero values are treated as numerical
+    zero.
 
     To represent a vector within a Trie, each coordinate
     value must be associated with its corresponding position
@@ -1175,7 +1207,7 @@
         |\operatorname{supp}(\mathbf{X}_i)| \leq d.
     \]
 
-    Consider the following illustrative example to demonstrate this approach.
+    Consider the following example.
     Given three vectors:
 
     \[
@@ -1183,13 +1215,13 @@
     \]
 
     Sequentially applying Equation~\ref{eq:VectorLOC} and omitting zero values
-    we obtain seven keys as depicted on Figure~\ref{fig:vectors}.
+    we obtain seven keys as illustrated in Figure~\ref{fig:vectors}.
 
     \begin{figure}[htb]
         \begin{center}
             \includegraphics[width=0.5\textwidth]{03.vectors}
         \end{center}
-        \caption{Example of encoding $X_{1}$, $X_{2}$, $X_{3}$ vectors}
+        \caption{Trie representation of vectors $X_{1}$, $X_{2}$, $X_{3}$}
         \label{fig:vectors}
     \end{figure}
 
@@ -1204,7 +1236,7 @@
     encoded coordinates.
 
 
-    \subsubsection{Prefix-Based Vector Similarity}
+    \subsection{Prefix-based vector similarity}
 
     The increasing adoption of Large Language Models (LLMs)
     and Retrieval-Augmented Generation (RAG) architectures
@@ -1266,7 +1298,7 @@
     accumulation of occurrences of vector identifiers.
 
     The depth of prefix matching becomes a configurable search
-    parameter as shown in Table~\ref{tab:approximationDegrees}.
+    parameter, as illustrated in Table~\ref{tab:approximationDegrees}.
 
     \begin{table}[ht]
         \centering
@@ -1283,7 +1315,7 @@
                 Discriminator and complete exponent
                 & Magnitude interval
                 \\
-                Additional significand bits
+                Additional significand bits beyond the leading bit
                 & Finer numerical approximation
                 \\
                 Complete encoded value
@@ -1292,7 +1324,7 @@
                 \hline
             \end{tabular}
         }
-        \caption{Different Degrees of Approximation}
+        \caption{Degrees of numerical approximation}
         \label{tab:approximationDegrees}
     \end{table}
 
@@ -1314,21 +1346,21 @@
     machine learning systems
     \cite{lemieux2026riselowprecisionfloating}.
 
-    Since the discriminator and the unbiased exponent
-    are encoded independently of the fractional
-    significand length, prefix-based retrieval can
+    Since the discriminator and the normalized exponent
+    are encoded independently of the significand length,
+    prefix-based retrieval can
     operate at different levels of numerical precision.
 
     In particular, queries restricted to the discriminator
     and the encoded exponent do not depend on the number
-    of bits allocated to the fractional significand.
+    of bits allocated to the significand.
 
     This property provides a foundation for supporting
     different floating-point precisions within a common
     indexing architecture.
 
 
-    \subsubsection{Prefix- and Interval-Based Candidate Selection}
+    \subsection{Prefix- and interval-based candidate selection}
 
 
     The proposed LOC representation allows different
@@ -1385,10 +1417,10 @@
     obtained using an absolute numerical tolerance of
     two units.
 
-    Each coordinate satisfying the approximation
-    criterion contributes one occurrence of the
-    corresponding vector identifier to the resulting
-    score.
+    Each coordinate falling within the selected
+    numerical interval, including its boundaries,
+    contributes one occurrence of the corresponding
+    vector identifier to the resulting score.
 
     \begin{table}[ht]
         \centering
@@ -1424,8 +1456,9 @@
     Let $c = |\mathcal{C}(\mathbf{Y})|$ denote the
     number of selected candidate vectors and let
     $A_{\mathrm{Trie}}$ denote the computational cost
-    of Trie traversal, candidate enumeration, and
-    score accumulation.
+    of query encoding, Trie traversal, candidate
+    enumeration, score accumulation, and candidate
+    set construction.
 
     Assuming efficient access to the original vectors,
     the computational complexity of the two-stage
@@ -1471,7 +1504,7 @@
     prefixes or numerical intervals may exclude
     otherwise relevant vectors.
 
-    \subsubsection{Independence from Vector Normalization}
+    \subsection{Independence from vector normalization}
 
     Vector normalization is commonly applied in
     similarity-based retrieval to eliminate the influence
@@ -1566,7 +1599,7 @@
     the binary magnitude length with the corresponding
     binary payload, while the extension to signed
     integers introduces transformations that preserve
-    ordering across negative and nonnegative numerical
+    ordering across negative and non-negative numerical
     domains.
 
     In addition to its order-preserving property,
@@ -1584,12 +1617,12 @@
     code with a maximum codeword length of four bits.
 
     The separation of the discriminator, exponent,
-    and fractional significand exposes the hierarchical
+    and significand exposes the hierarchical
     numerical structure of floating-point values
     through their encoded representation.
 
     Furthermore, encoding the exponent independently
-    of the fractional significand length allows
+    of the significand length allows
     prefix-based retrieval to operate at different
     levels of numerical precision. This property
     is particularly relevant to the adoption of
